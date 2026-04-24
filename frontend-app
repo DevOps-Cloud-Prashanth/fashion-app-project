@@ -1,0 +1,951 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FashionClub E‑commerce Template</title>
+  <meta name="description" content="Responsive static e-commerce landing + product grid" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    html, body {
+      height: 100%;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      color: #222;
+    }
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+    body {
+      min-height: 100vh;
+    }
+    #app-main {
+      display: none; /* Hidden until login */
+    }
+    .topbar {
+      background: #111;
+      color: #fff;
+      padding: 6px 20px;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .topbar .left {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .topbar .promo {
+      background: #222;
+      padding: 4px 8px;
+      border-radius: 20px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 18px 24px;
+      background: #fff;
+      border-bottom: 1px solid #eee;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .logo {
+      font-weight: 800;
+      font-size: 20px;
+      color: #ff3a6f;
+    }
+    .search {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      background: #f3f3f6;
+      border-radius: 6px;
+      padding: 8px 12px;
+      border: 1px solid #eee;
+    }
+    .search input {
+      border: 0;
+      background: transparent;
+      outline: none;
+      font-size: 15px;
+      width: 100%;
+    }
+    .icons {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+    .icon-btn {
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: #fff;
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+    .icon-btn:hover {
+      background: #f5f5f5;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 18px;
+      padding: 20px;
+    }
+    .hero-left {
+      background: linear-gradient(135deg, #fef3f8, #fff);
+      padding: 28px;
+      border-radius: 10px;
+    }
+    .hero-left h1 {
+      font-size: 28px;
+      margin-bottom: 10px;
+    }
+    .hero-right {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card {
+      background: #fff;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #eee;
+    }
+
+    .container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 80vh;
+      gap: 20px;
+    }
+    /* Main layout container for grid and sidebar */
+    main.container {
+      display: grid;
+      grid-template-columns: 240px 1fr; /* Fixed sidebar, flexible grid */
+      align-items: start;
+      justify-content: start;
+      gap: 20px;
+      padding: 20px;
+    }
+
+    .filters {
+      position: sticky;
+      top: 84px;
+    }
+    .filter-group {
+      margin-bottom: 14px;
+    }
+    .filter-group h4 {
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+    .filter-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .filter-item:hover {
+      background: #f0f0f0;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .sort-select {
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 1px solid #ddd;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .product {
+      background: #fff;
+      border: 1px solid #eee;
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: box-shadow 0.2s;
+    }
+    .product:hover {
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    .p-thumb {
+      height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fafafa;
+      padding: 10px;
+    }
+    .p-thumb img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+    .p-body {
+      padding: 10px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .p-title {
+      font-size: 14px;
+      margin-bottom: 6px;
+      min-height: 38px;
+      line-height: 1.4;
+    }
+    .p-price {
+      font-weight: 700;
+      color: #111;
+    }
+    .p-old {
+      font-size: 12px;
+      color: #888;
+      text-decoration: line-through;
+      margin-left: 8px;
+    }
+    .p-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .btn {
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 0;
+      background: #ff3a6f;
+      color: #fff;
+      cursor: pointer;
+      font-size: 13px;
+      flex: 1;
+    }
+    .btn:hover {
+      opacity: 0.9;
+    }
+    .btn.secondary {
+      background: #fff;
+      color: #111;
+      border: 1px solid #ddd;
+    }
+    .btn.secondary:hover {
+      background: #f9f9f9;
+    }
+
+    footer {
+      padding: 20px;
+      border-top: 1px solid #eee;
+      margin-top: 30px;
+      text-align: center;
+      font-size: 14px;
+      color: #666;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+    }
+    .cart {
+      width: 420px;
+      background: #fff;
+      border-radius: 10px;
+      padding: 18px;
+      max-height: 80vh;
+      overflow: auto;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    }
+    #downloadCart {
+      margin-left: 12px;
+      background: #2196f3;
+      color: #fff;
+    }
+
+    @media (max-width: 980px) {
+      .hero {
+        grid-template-columns: 1fr;
+      }
+      main.container {
+        grid-template-columns: 1fr;
+      }
+      .filters {
+        display: none; /* Hide sidebar on mobile */
+      }
+    }
+    @media (max-width: 520px) {
+      .p-thumb {
+        height: 180px;
+      }
+      header {
+        padding: 12px;
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .search {
+        order: 3;
+        margin-top: 10px;
+      }
+      .logo {
+        display: flex;
+        justify-content: space-between;
+        width: 100%;
+      }
+      .icons {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+      }
+    }
+    .cart-item-img {
+      width: 40px;
+      height: 40px;
+      object-fit: cover;
+      margin-right: 10px;
+      border-radius: 4px;
+      border: 1px solid #eee;
+      background: #fafafa;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+    #signup-box, #login-box {
+      background: #fff;
+      padding: 30px 28px 20px 28px;
+      border-radius: 12px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+      width: 340px;
+      max-width: 96vw;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      animation: fadein .18s;
+    }
+    #signup-box h2, #login-box h2 {
+      color: #ff3a6f;
+      margin-bottom: 8px;
+    }
+    #signup-box input, #login-box input {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 6px;
+      border: 1px solid #e4e4e4;
+      font-size: 15px;
+    }
+    .signup-btn, .login-btn {
+      width: 100%;
+      padding: 10px;
+      border-radius: 6px;
+      background: #ff3a6f;
+      color: #fff;
+      border: none;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: .14s;
+      margin-top: 8px;
+    }
+    .signup-btn:active, .login-btn:active {
+      background: #d21b54;
+    }
+    .toggle {
+      color: #2196f3;
+      cursor: pointer;
+      font-size: 15px;
+      margin-top: 6px;
+    }
+    .message {
+      min-height: 22px;
+      font-size: 15px;
+      margin-top: 9px;
+      text-align: center;
+    }
+    @keyframes fadein {
+      from {
+        opacity: 0;
+        transform: translateY(35px);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="auth-overlay" style="position: fixed; inset: 0; z-index: 120; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.34);">
+    <div style="width: 360px;">
+      <div style="display:flex; justify-content:center;">
+        <div id="signup-box">
+          <h2>Signup</h2>
+          <input type="text" id="signup-username" placeholder="Username" />
+          <input type="email" id="signup-email" placeholder="Email" />
+          <input type="password" id="signup-password" placeholder="Password" />
+          <button class="signup-btn" id="signup-btn">Register</button>
+          <div class="toggle" onclick="showLogin()">Already have an account? Login</div>
+        </div>
+        <div id="login-box" class="hidden">
+          <h2>Login</h2>
+          <input type="email" id="login-email" placeholder="Email" />
+          <input type="password" id="login-password" placeholder="Password" />
+          <button class="login-btn" id="login-btn">Login</button>
+          <div class="toggle" onclick="showSignup()">Don't have an account? Signup</div>
+        </div>
+      </div>
+      <div class="message" id="message" style="background:#fff; border-radius:4px; padding:4px;"></div>
+    </div>
+  </div>
+
+  <div id="app-main">
+    <div class="topbar">
+      <div class="left">
+        <div class="promo">Free delivery over ₹499</div>
+        <div>Easy returns · Secure payments</div>
+      </div>
+      <div>Download app • Help</div>
+    </div>
+    <header>
+      <div class="logo">
+        FashionClub
+        <span style="color:#111;font-weight:600;margin-left:6px;font-size:14px;">‑style</span>
+      </div>
+      <div class="search" role="search">
+        <svg width="18" height="18" viewBox="0 0 24 24" style="opacity:.6;margin-right:8px">
+          <path fill="currentColor" d="M21 20l-4.35-4.35A7.92 7.92 0 0 0 18 10a8 8 0 1 0-8 8 7.92 7.92 0 0 0 5.65-1.35L20 21z"></path>
+        </svg>
+        <input id="search" placeholder="Search for items, brands and more" />
+      </div>
+      <div class="icons">
+        <button class="icon-btn" id="fav">❤</button>
+        <button class="icon-btn" id="account">👤</button>
+        <button class="icon-btn" id="cartBtn">
+          🛒 <span id="cartCount" style="font-weight:700;margin-left:6px">0</span>
+        </button>
+      </div>
+    </header>
+    <section class="hero">
+      <div class="hero-left card">
+        <h1>New arrivals — Trending this week</h1>
+        <p style="color:#444;margin-bottom:14px">
+          Fresh styles from top brands. Explore the latest in women's, men's and kid's fashion.
+        </p>
+      </div>
+      <aside class="hero-right">
+        <div class="card">
+          <strong>Today's picks</strong>
+          <p style="font-size:14px;color:#444">Up to 60% off — limited time</p>
+        </div>
+        <div class="card">
+          <strong>Offers</strong>
+          <p style="font-size:14px;color:#444">Bank offers & exchange deals</p>
+        </div>
+      </aside>
+    </section>
+    
+    <main class="container">
+      <aside class="filters card">
+        <div class="filter-group">
+          <h4>Categories</h4>
+          <div class="filter-item" data-cat="all">All</div>
+          <div class="filter-item" data-cat="mens">Men</div>
+          <div class="filter-item" data-cat="womens">Women</div>
+          <div class="filter-item" data-cat="kids">Kids</div>
+        </div>
+        <div class="filter-group">
+          <h4>Price</h4>
+          <div class="filter-item" data-price="0-499">Under ₹499</div>
+          <div class="filter-item" data-price="500-1499">₹500 - ₹1499</div>
+          <div class="filter-item" data-price="1500-99999">₹1500 & above</div>
+        </div>
+      </aside>
+      <section style="width:100%">
+        <div class="toolbar">
+          <div id="resultCount">
+            Showing <strong id="count">0</strong> results
+          </div>
+          <div>
+            <select id="sort" class="sort-select">
+              <option value="popular">Sort: Popular</option>
+              <option value="low">Price: Low to High</option>
+              <option value="high">Price: High to Low</option>
+              <option value="new">Newest</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid" id="grid"></div>
+      </section>
+    </main>
+    <footer>
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px; max-width:1200px; margin:0 auto;">
+        <div>© Sample store — by prashanth</div>
+        <div>Payments · Shipping · Returns</div>
+      </div>
+    </footer>
+    <div class="overlay" id="overlay">
+      <div class="cart" role="dialog" aria-modal="true">
+        <h3>Your cart</h3>
+        <div id="cartItems"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+          <div>
+            <strong>Total: ₹<span id="cartTotal">0</span></strong>
+            <button class="btn" style="margin-left:10px" id="downloadCart">Download</button>
+          </div>
+          <button class="btn" id="checkout">Checkout</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- AUTHENTICATION LOGIC WITH BACKEND ---
+
+    function showLogin() {
+      document.getElementById("signup-box").classList.add("hidden");
+      document.getElementById("login-box").classList.remove("hidden");
+      document.getElementById("message").innerText = "";
+    }
+
+    function showSignup() {
+      document.getElementById("login-box").classList.add("hidden");
+      document.getElementById("signup-box").classList.remove("hidden");
+      document.getElementById("message").innerText = "";
+    }
+
+    async function signup() {
+      const username = document.getElementById("signup-username").value;
+      const email = document.getElementById("signup-email").value;
+      const password = document.getElementById("signup-password").value;
+
+      if (!username || !email || !password) {
+        document.getElementById("message").innerText = "Please fill all fields.";
+        document.getElementById("message").style.color = "red";
+        return;
+      }
+
+      document.getElementById("message").innerText = "Creating account...";
+      document.getElementById("message").style.color = "#2196f3";
+
+      try {
+        const res = await fetch('http://44.201.6.51:5000/register', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            username,
+            email,
+            password
+          })
+        });
+        const data = await res.json();
+
+        if (res.ok && data && (data.success || data.message === "Registered successfully")) {
+          document.getElementById("message").innerText = "Success! Logging you in...";
+          document.getElementById("message").style.color = "green";
+          setTimeout(() => {
+            document.getElementById('auth-overlay').style.display = 'none';
+            document.getElementById('app-main').style.display = 'block';
+          }, 1000);
+        } else {
+          document.getElementById("message").innerText = data.error || data.message || "Signup failed";
+          document.getElementById("message").style.color = "red";
+        }
+      } catch (err) {
+        document.getElementById("message").innerText = "Network error, try again.";
+        document.getElementById("message").style.color = "red";
+      }
+    }
+
+    async function login() {
+      const email = document.getElementById("login-email").value;
+      const password = document.getElementById("login-password").value;
+
+      if (!email || !password) {
+        document.getElementById("message").innerText = "Please enter email & password.";
+        document.getElementById("message").style.color = "red";
+        return;
+      }
+
+      document.getElementById("message").innerText = "Verifying...";
+      document.getElementById("message").style.color = "#2196f3";
+
+      try {
+        const res = await fetch('http://44.201.6.51:5000/login', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            email,
+            password
+          })
+        });
+        const data = await res.json();
+
+        if (res.ok && data && (data.success || data.message === "Login successful")) {
+          document.getElementById("message").innerText = "Welcome back!";
+          document.getElementById("message").style.color = "green";
+          setTimeout(() => {
+            document.getElementById('auth-overlay').style.display = 'none';
+            document.getElementById('app-main').style.display = 'block';
+          }, 800);
+        } else {
+          document.getElementById("message").innerText = data.error || data.message || "Login failed";
+          document.getElementById("message").style.color = "red";
+        }
+      } catch (err) {
+        document.getElementById("message").innerText = "Network error, try again.";
+        document.getElementById("message").style.color = "red";
+      }
+    }
+
+    // Initialize Auth Listeners
+    window.addEventListener("DOMContentLoaded", function() {
+      document.getElementById('auth-overlay').style.display = "flex";
+      document.getElementById('app-main').style.display = "none";
+      showSignup(); // Default to signup
+
+      document.getElementById('signup-btn').addEventListener('click', function(e){
+        e.preventDefault();
+        signup();
+      });
+      document.getElementById('login-btn').addEventListener('click', function(e){
+        e.preventDefault();
+        login();
+      });
+    });
+
+    // --------- ORIGINAL APP LOGIC (With minor fixes) ---------
+    const products = [
+      {
+        id: 1,
+        title: 'Casual Men T‑shirt',
+        price: 399,
+        old: 799,
+        category: 'mens',
+        img: 'https://www.jockey.in/cdn/shop/files/2726_WHITE_0105_S123_JKY_1.webp?v=1725619831&width=720'
+      },
+      {
+        id: 2,
+        title: 'Women Summer Dress',
+        price: 1299,
+        old: 1899,
+        category: 'womens',
+        img: 'https://tse2.mm.bing.net/th/id/OIP.IluqpPjXitsJGb2fubNCewHaLH?pid=Api&P=0&h=180'
+      },
+      {
+        id: 3,
+        title: 'Kids Sneakers',
+        price: 899,
+        old: 999,
+        category: 'kids',
+        img: 'https://images.puma.com/image/upload/f_auto,q_auto,b_rgb:fafafa,w_750,h_750/global/390468/05/sv01/fnd/IND/fmt/png/Axel-Kid'
+      },
+      {
+        id: 4,
+        title: 'Men Formal Shirt',
+        price: 1499,
+        old: 2199,
+        category: 'mens',
+        img: 'https://sbnri.com/blog/wp-content/uploads/2022/10/formal-dress-shirts.png'
+      },
+      {
+        id: 5,
+        title: 'Women Top',
+        price: 599,
+        old: 1299,
+        category: 'womens',
+        img: 'https://i5.walmartimages.com/asr/4b9b573f-73b1-442c-83b1-d5e473b1764b_1.13a361ab4d727430d22dfe1b6f609830.jpeg'
+      },
+      {
+        id: 6,
+        title: 'Denim Jacket',
+        price: 2499,
+        old: 3299,
+        category: 'mens',
+        img: 'https://oldnavy.gap.com/webcontent/0018/590/539/cn18590539.jpg'
+      },
+      {
+        id: 7,
+        title: 'Girls Skirt',
+        price: 799,
+        old: 1299,
+        category: 'kids',
+        img: 'https://tse1.mm.bing.net/th/id/OIF.91XWMaw4zXVhmNCchjBXJQ?pid=Api&P=0&h=180'
+      },
+      {
+        id: 8,
+        title: 'Sports Shorts',
+        price: 449,
+        old: 699,
+        category: 'mens',
+        img: 'https://www.tactics.com/a/ehgc/1b/new-balance-numeric-417-skate-shoes-vintage-teal-white.jpg'
+      }
+    ];
+
+    let state = {
+      items: [...products],
+      cart: {}
+    };
+
+    const grid = document.getElementById('grid');
+    const countEl = document.getElementById('count');
+    const cartBtn = document.getElementById('cartBtn');
+    const overlay = document.getElementById('overlay');
+    const cartItemsEl = document.getElementById('cartItems');
+    const cartCount = document.getElementById('cartCount');
+    const cartTotalEl = document.getElementById('cartTotal');
+    const downloadCartBtn = document.getElementById('downloadCart');
+
+    function renderProducts(list) {
+      grid.innerHTML = '';
+      list.forEach(p => {
+        const el = document.createElement('article');
+        el.className = 'product';
+        // Added onerror handler to images in case external links break
+        el.innerHTML = `
+          <div class="p-thumb">
+            <img src="${p.img}" alt="${p.title}" onerror="this.src='https://placehold.co/400x400?text=No+Image'">
+          </div>
+          <div class="p-body">
+            <div class="p-title">${p.title}</div>
+            <div style="margin-top:auto;display:flex;align-items:center;justify-content:space-between">
+              <div>
+                <span class="p-price">₹${p.price}</span>
+                <span class="p-old">₹${p.old}</span>
+              </div>
+            </div>
+            <div class="p-actions">
+              <button class="btn" data-id="${p.id}">Add to cart</button>
+              <button class="btn secondary" data-quick="${p.id}">Quick view</button>
+            </div>
+          </div>`;
+        grid.appendChild(el);
+      });
+      countEl.textContent = list.length;
+    }
+
+    renderProducts(state.items);
+
+    // Search Feature
+    document.getElementById('search').addEventListener('input', (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      const filtered = products.filter(p => p.title.toLowerCase().includes(q));
+      state.items = filtered;
+      renderProducts(filtered);
+    });
+
+    // Sorting Feature
+    document.getElementById('sort').addEventListener('change', (e) => {
+      const v = e.target.value;
+      let arr = [...state.items];
+      if (v === 'low') arr.sort((a, b) => a.price - b.price);
+      else if (v === 'high') arr.sort((a, b) => b.price - a.price);
+      else if (v === 'new') arr = arr.reverse();
+      renderProducts(arr);
+    });
+
+    // Filtering Feature
+    document.querySelectorAll('.filter-item').forEach(el => {
+      el.addEventListener('click', () => {
+        // Simple visual feedback for active filter
+        document.querySelectorAll('.filter-item').forEach(i => i.style.fontWeight = 'normal');
+        el.style.fontWeight = 'bold';
+
+        const cat = el.dataset.cat;
+        const price = el.dataset.price;
+        let filtered = products;
+        
+        if (cat) {
+          if (cat !== 'all') filtered = filtered.filter(p => p.category === cat);
+        }
+        if (price) {
+          const [min, max] = price.split('-').map(Number);
+          filtered = filtered.filter(p => p.price >= min && p.price <= max);
+        }
+        state.items = filtered;
+        renderProducts(filtered);
+      });
+    });
+
+    // Event Delegation for Add to Cart & Quick View
+    document.body.addEventListener('click', (e) => {
+      const add = e.target.closest('button[data-id]');
+      const quick = e.target.closest('button[data-quick]');
+      if (add) {
+        const id = Number(add.dataset.id);
+        addToCart(id);
+      }
+      if (quick) {
+        const id = Number(quick.dataset.quick);
+        quickView(id);
+      }
+    });
+
+    function addToCart(id) {
+      const p = products.find(x => x.id === id);
+      if (!p) return;
+      if (!state.cart[id]) {
+        state.cart[id] = {
+          qty: 1,
+          title: p.title,
+          price: p.price,
+          img: p.img
+        };
+      } else {
+        state.cart[id].qty += 1;
+      }
+      updateCartUI();
+      flash("Added to cart");
+    }
+
+    function quickView(id) {
+      const p = products.find(x => x.id === id);
+      if (!p) return;
+      alert("QUICK VIEW:\n\n" + p.title + "\nPrice: ₹" + p.price + "\nCategory: " + p.category);
+    }
+
+    function updateCartUI() {
+      cartItemsEl.innerHTML = '';
+      let total = 0, count = 0;
+      Object.keys(state.cart).forEach(k => {
+        const id = Number(k);
+        const cartItem = state.cart[k];
+        if (!cartItem) return;
+        total += cartItem.price * cartItem.qty;
+        count += cartItem.qty;
+        const row = document.createElement('div');
+        row.style.display = 'flex';
+        row.style.justifyContent = 'space-between';
+        row.style.alignItems = 'center';
+        row.style.marginTop = '8px';
+        row.style.paddingBottom = '8px';
+        row.style.borderBottom = '1px solid #f0f0f0';
+        row.innerHTML = `
+          <div style="display:flex;align-items:center;">
+            <img class="cart-item-img" src="${cartItem.img}" alt="${cartItem.title}" onerror="this.src='https://placehold.co/50'">
+            <div style="display:flex;flex-direction:column">
+                <span style="font-size:13px;font-weight:500">${cartItem.title}</span>
+                <span style="font-size:12px;color:#666">Qty: ${cartItem.qty}</span>
+            </div>
+          </div>
+          <div style="font-weight:600">₹${cartItem.price * cartItem.qty}</div>
+        `;
+        cartItemsEl.appendChild(row);
+      });
+      cartTotalEl.textContent = total;
+      cartCount.textContent = count;
+    }
+
+    function downloadCartAsTable() {
+      if (Object.keys(state.cart).length === 0) {
+        flash("Cart is empty");
+        return;
+      }
+      let html = `<table border="1" cellpadding="6" cellspacing="0" style="border-collapse:collapse;font-family:sans-serif;font-size:15px;width:100%">
+        <thead>
+          <tr style="background:#f3f3f3">
+            <th>Image</th>
+            <th>Title</th>
+            <th>Qty</th>
+            <th>Price</th>
+            <th>Subtotal</th>
+          </tr>
+        </thead>
+        <tbody>`;
+      Object.values(state.cart).forEach(item => {
+        html += `
+          <tr>
+            <td><img src="${item.img}" width="60" height="60" style="object-fit:cover;border-radius:3px;"></td>
+            <td>${item.title}</td>
+            <td style="text-align:center">${item.qty}</td>
+            <td>₹${item.price}</td>
+            <td>₹${item.price * item.qty}</td>
+          </tr>
+        `;
+      });
+      html += `</tbody></table>`;
+
+      const total = Object.values(state.cart).reduce((sum, item) => sum + item.price * item.qty, 0);
+      html += `<p style="font-size:18px; text-align:right;"><b>Total Amount: ₹${total}</b></p>`;
+
+      const blob = new Blob([html], { type: "text/html" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "cart-receipt.html";
+      document.body.appendChild(link);
+      link.click();
+      setTimeout(() => {
+        URL.revokeObjectURL(link.href);
+        link.remove();
+      }, 300);
+    }
+
+    if (downloadCartBtn) {
+      downloadCartBtn.addEventListener("click", downloadCartAsTable);
+    }
+
+    cartBtn.addEventListener('click', () => {
+      overlay.style.display = 'flex';
+      updateCartUI();
+    });
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) overlay.style.display = 'none';
+    });
+    document.getElementById('checkout').addEventListener('click', () => {
+      alert('Checkout functionality is for demo purposes.');
+    });
+
+    function flash(msg) {
+      const b = document.createElement('div');
+      b.textContent = msg;
+      b.style.position = 'fixed';
+      b.style.right = '20px';
+      b.style.bottom = '20px';
+      b.style.background = '#333';
+      b.style.color = '#fff';
+      b.style.padding = '10px 16px';
+      b.style.borderRadius = '8px';
+      b.style.zIndex = 200;
+      b.style.boxShadow = '0 4px 12px rgba(0,0,0,0.2)';
+      b.style.fontSize = '14px';
+      document.body.appendChild(b);
+      setTimeout(() => {
+        b.style.transition = 'opacity 0.5s';
+        b.style.opacity = '0';
+        setTimeout(() => b.remove(), 500);
+      }, 1500);
+    }
+
+    // Initialize counts
+    document.getElementById('count').textContent = products.length;
+  </script>
+</body>
+</html>
